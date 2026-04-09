@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Allows cleartext (ws:// and http://) traffic for development/local servers.
+    For production, remove the <domain-config> block and use wss:// + https:// only.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

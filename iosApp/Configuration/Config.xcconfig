@@ -1,0 +1,7 @@
+TEAM_ID=
+
+PRODUCT_NAME=StickerPrinter
+PRODUCT_BUNDLE_IDENTIFIER=fr.solutions.sodalite.stickerprinter.StickerPrinter$(TEAM_ID)
+
+CURRENT_PROJECT_VERSION=1
+MARKETING_VERSION=1.0
