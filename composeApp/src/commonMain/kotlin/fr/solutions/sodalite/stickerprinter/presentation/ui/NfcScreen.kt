@@ -19,8 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -38,7 +36,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -52,6 +49,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root composable for the NFC scanning screen.
+ *
+ * Observes [NfcViewModel] state and delegates rendering to the stateless [NfcContent].
  */
 @Composable
 fun NfcScreen() {
@@ -62,7 +61,11 @@ fun NfcScreen() {
 }
 
 /**
- * Stateless NFC screen content.
+ * Stateless NFC screen content styled with the deep-navy + cyan design system.
+ *
+ * @param state        Current [NfcUiState] to render.
+ * @param onResetClick Called when the user requests a new scan.
+ * @param modifier     Optional [Modifier].
  */
 @Composable
 fun NfcContent(
@@ -73,7 +76,11 @@ fun NfcContent(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(NavyDeep),
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(ColorBackground, ColorBackgroundEnd),
+                )
+            ),
     ) {
         when (state) {
             is NfcUiState.Idle        -> IdlePanel()
@@ -121,7 +128,7 @@ private fun IdlePanel() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(32.dp),
+            .padding(Spacing.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -133,8 +140,8 @@ private fun IdlePanel() {
                     .size(160.dp)
                     .scale(scale)
                     .alpha(alpha * 0.3f)
-                    .clip(CircleShape)
-                    .background(OrangeAccent.copy(alpha = 0.15f)),
+                    .clip(AppShape.full)
+                    .background(ColorPrimary.copy(alpha = 0.12f)),
             )
             // Middle ring
             Box(
@@ -142,22 +149,22 @@ private fun IdlePanel() {
                     .size(120.dp)
                     .scale(scale)
                     .alpha(alpha * 0.5f)
-                    .clip(CircleShape)
-                    .background(OrangeAccent.copy(alpha = 0.2f)),
+                    .clip(AppShape.full)
+                    .background(ColorPrimary.copy(alpha = 0.18f)),
             )
             // Core
             Box(
                 modifier = Modifier
                     .size(80.dp)
-                    .clip(CircleShape)
+                    .clip(AppShape.full)
                     .background(
-                        Brush.radialGradient(listOf(OrangeAccent, OrangeDark))
+                        Brush.radialGradient(listOf(ColorPrimary, ColorPrimaryDark))
                     ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "NFC",
-                    color = Color.White,
+                    color = ColorOnPrimary,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 16.sp,
                 )
@@ -170,13 +177,13 @@ private fun IdlePanel() {
             text = "Approchez un tag NFC",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
-            color = Color.White,
+            color = ColorOnBackground,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Spacing.sm))
         Text(
             text = "Placez votre appareil près du tag pour le lire",
             style = MaterialTheme.typography.bodySmall,
-            color = TextMuted,
+            color = ColorMuted,
         )
     }
 }
@@ -190,38 +197,35 @@ private fun TagDetectedPanel(tag: NfcTag) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp)
+            .padding(Spacing.xl)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.lg))
 
-        // Header chip
-        StatusChip(label = "Tag détecté", color = GreenOk)
-
-        // Tag card
+        StatusChip(label = "Tag détecté", color = ColorSuccess)
         NfcTagCard(tag = tag)
 
         // Fetching indicator
         Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = NavyMedium),
+            shape = AppShape.xl,
+            colors = CardDefaults.cardColors(containerColor = ColorSurfaceElevated),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(Spacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
                 CircularProgressIndicator(
-                    color = OrangeAccent,
+                    color = ColorPrimary,
                     strokeWidth = 2.5.dp,
                     modifier = Modifier.size(20.dp),
                 )
                 Text(
                     text = "Récupération des données via WebSocket…",
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
+                    color = ColorMuted,
                 )
             }
         }
@@ -248,23 +252,23 @@ private fun DataLoadedPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.verticalGradient(listOf(NavyDark, NavyDeep))
+                    Brush.verticalGradient(listOf(ColorBackgroundEnd, ColorBackground))
                 )
-                .padding(20.dp),
+                .padding(Spacing.xl),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                StatusChip(label = "Données chargées", color = GreenOk)
-                Spacer(modifier = Modifier.height(8.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                StatusChip(label = "Données chargées", color = ColorSuccess)
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = tagData.productName,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
+                    color = ColorOnBackground,
                 )
                 Text(
                     text = "UID : ${tag.id}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextMuted,
+                    color = ColorMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -273,43 +277,39 @@ private fun DataLoadedPanel(
 
         // ── Content cards ─────────────────────────────────────────────────
         Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
 
-            // Description
             SectionCard(title = "Description") {
                 Text(
                     text = tagData.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White,
+                    color = ColorOnSurface,
                 )
             }
 
-            // Tag raw info
             SectionCard(title = "Informations NFC") {
                 NfcTagRawRows(tag = tag)
             }
 
-            // Attributes
             if (tagData.attributes.isNotEmpty()) {
                 SectionCard(title = "Attributs") {
                     tagData.attributes.entries.forEachIndexed { index, (k, v) ->
-                        if (index > 0) HorizontalDivider(color = NavyCard, thickness = 0.5.dp)
+                        if (index > 0) HorizontalDivider(color = ColorSurface, thickness = 0.5.dp)
                         AttributeRow(label = k, value = v)
                     }
                 }
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Spacing.xs))
 
-            // CTA
             Button(
                 onClick = onResetClick,
-                shape = RoundedCornerShape(14.dp),
+                shape = AppShape.lg,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = OrangeAccent,
-                    contentColor   = Color.White,
+                    containerColor = ColorPrimary,
+                    contentColor   = ColorOnPrimary,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -338,44 +338,45 @@ private fun ErrorPanel(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(20.dp)
+            .padding(Spacing.xl)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Spacing.lg))
 
-        // Show tag content even on WS error
         if (tag != null) {
-            StatusChip(label = "Tag lu", color = GreenOk)
+            StatusChip(label = "Tag lu", color = ColorSuccess)
             NfcTagCard(tag = tag)
         }
 
-        // Error card
         Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = RedError.copy(alpha = 0.12f)),
+            shape = AppShape.xl,
+            colors = CardDefaults.cardColors(containerColor = ColorError.copy(alpha = 0.12f)),
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(
+                modifier = Modifier.padding(Spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs + 2.dp),
+            ) {
                 Text(
                     text = "Erreur serveur",
                     fontWeight = FontWeight.Bold,
-                    color = RedError,
+                    color = ColorError,
                 )
                 Text(
                     text = message,
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
+                    color = ColorMuted,
                 )
             }
         }
 
         Button(
             onClick = onRetryClick,
-            shape = RoundedCornerShape(14.dp),
+            shape = AppShape.lg,
             colors = ButtonDefaults.buttonColors(
-                containerColor = OrangeAccent,
-                contentColor   = Color.White,
+                containerColor = ColorPrimary,
+                contentColor   = ColorOnPrimary,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -395,18 +396,21 @@ private fun ErrorPanel(
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Pill-shaped status indicator with a coloured dot.
+ * Pill-shaped status indicator with a coloured dot and a label.
+ *
+ * @param label Text to display next to the dot.
+ * @param color Dot and text colour (use [ColorSuccess] or [ColorError]).
  */
 @Composable
-private fun StatusChip(label: String, color: Color) {
+private fun StatusChip(label: String, color: androidx.compose.ui.graphics.Color) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs + 2.dp),
     ) {
         Box(
             modifier = Modifier
                 .size(8.dp)
-                .clip(CircleShape)
+                .clip(AppShape.full)
                 .background(color),
         )
         Text(
@@ -421,50 +425,51 @@ private fun StatusChip(label: String, color: Color) {
 /**
  * Dark card displaying raw NFC tag fields.
  *
- * @param tag The [NfcTag] whose content should be rendered.
+ * @param tag      The [NfcTag] whose content should be rendered.
+ * @param modifier Optional [Modifier].
  */
 @Composable
 fun NfcTagCard(tag: NfcTag, modifier: Modifier = Modifier) {
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = NavyMedium),
+        shape = AppShape.xl,
+        colors = CardDefaults.cardColors(containerColor = ColorSurfaceElevated),
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(Spacing.lg),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
                         .size(36.dp)
-                        .clip(CircleShape)
-                        .background(OrangeAccent.copy(alpha = 0.15f)),
+                        .clip(AppShape.full)
+                        .background(ColorPrimary.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("◈", color = OrangeAccent, fontWeight = FontWeight.Bold)
+                    Text("◈", color = ColorPrimary, fontWeight = FontWeight.Bold)
                 }
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(Spacing.md))
                 Column {
                     Text(
                         text = "Tag NFC",
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextMuted,
+                        color = ColorMuted,
                     )
                     Text(
                         text = tag.id,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        color = ColorOnSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
             if (tag.techList.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(8.dp))
-                HorizontalDivider(color = NavyCard, thickness = 0.5.dp)
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Spacing.sm))
+                HorizontalDivider(color = ColorSurface, thickness = 0.5.dp)
+                Spacer(modifier = Modifier.height(Spacing.sm))
                 NfcTagRawRows(tag = tag)
             }
         }
@@ -486,6 +491,9 @@ private fun NfcTagRawRows(tag: NfcTag) {
 
 /**
  * Titled section card used in [DataLoadedPanel].
+ *
+ * @param title   Section header displayed in [ColorPrimary].
+ * @param content Composable content rendered inside the card.
  */
 @Composable
 private fun SectionCard(
@@ -493,15 +501,18 @@ private fun SectionCard(
     content: @Composable () -> Unit,
 ) {
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = NavyMedium),
+        shape = AppShape.xl,
+        colors = CardDefaults.cardColors(containerColor = ColorSurfaceElevated),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(
+            modifier = Modifier.padding(Spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm + 2.dp),
+        ) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
-                color = OrangeAccent,
+                color = ColorPrimary,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 0.8.sp,
             )
@@ -511,29 +522,32 @@ private fun SectionCard(
 }
 
 /**
- * Two-column key/value row used inside [SectionCard].
+ * Two-column key / value row used inside [SectionCard].
+ *
+ * @param label Left-column key text (rendered in [ColorMuted]).
+ * @param value Right-column value text (rendered in [ColorOnSurface]).
  */
 @Composable
 fun AttributeRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 6.dp),
+            .padding(vertical = Spacing.xs + 2.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = TextMuted,
+            color = ColorMuted,
             modifier = Modifier.weight(1f),
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(Spacing.sm))
         Text(
             text = value,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium,
-            color = Color.White,
+            color = ColorOnSurface,
             modifier = Modifier.weight(1f),
         )
     }

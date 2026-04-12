@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -27,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -42,6 +39,8 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Root composable for the authentication flow.
+ *
+ * Observes [AuthViewModel] state and delegates rendering to the stateless [AuthContent].
  *
  * @param onAuthenticated Callback invoked once login succeeds.
  */
@@ -64,7 +63,13 @@ fun AuthScreen(onAuthenticated: () -> Unit) {
 }
 
 /**
- * Stateless authentication form styled with the navy + orange design system.
+ * Stateless authentication form styled with the deep-navy + cyan design system.
+ *
+ * @param state         Current [AuthUiState] to render.
+ * @param onEmailChange Called when the email field value changes.
+ * @param onPasswordChange Called when the password field value changes.
+ * @param onLoginClick  Called when the user taps the login CTA.
+ * @param modifier      Optional [Modifier].
  */
 @Composable
 fun AuthContent(
@@ -79,7 +84,7 @@ fun AuthContent(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(NavyDeep, NavyDark),
+                    colors = listOf(ColorBackground, ColorBackgroundEnd),
                 )
             ),
         contentAlignment = Alignment.Center,
@@ -87,7 +92,7 @@ fun AuthContent(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 32.dp),
+                .padding(horizontal = Spacing.xxl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -96,41 +101,41 @@ fun AuthContent(
             Box(
                 modifier = Modifier
                     .size(88.dp)
-                    .clip(CircleShape)
-                    .background(NavyCard),
+                    .clip(AppShape.full)
+                    .background(ColorSurface),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(CircleShape)
-                        .background(OrangeAccent),
+                        .clip(AppShape.full)
+                        .background(ColorPrimary),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = "NFC",
-                        color = Color.White,
+                        color = ColorOnPrimary,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 11.sp,
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(Spacing.xxl))
 
             // ── Title ─────────────────────────────────────────────────────
             Text(
                 text = "StickerPrinter",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = ColorOnBackground,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(Spacing.xs))
             Text(
                 text = "Connectez-vous pour accéder à l'application",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextMuted,
+                color = ColorMuted,
                 textAlign = TextAlign.Center,
             )
 
@@ -146,22 +151,22 @@ fun AuthContent(
                     keyboardType = KeyboardType.Email,
                     imeAction = ImeAction.Next,
                 ),
-                shape = RoundedCornerShape(14.dp),
+                shape = AppShape.lg,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor   = OrangeAccent,
-                    unfocusedBorderColor = NavyCard,
-                    focusedLabelColor    = OrangeAccent,
-                    unfocusedLabelColor  = TextMuted,
-                    focusedTextColor     = Color.White,
-                    unfocusedTextColor   = Color.White,
-                    cursorColor          = OrangeAccent,
-                    unfocusedContainerColor = NavyMedium,
-                    focusedContainerColor   = NavyMedium,
+                    focusedBorderColor      = ColorPrimary,
+                    unfocusedBorderColor    = ColorSurface,
+                    focusedLabelColor       = ColorPrimary,
+                    unfocusedLabelColor     = ColorMuted,
+                    focusedTextColor        = ColorOnSurface,
+                    unfocusedTextColor      = ColorOnSurface,
+                    cursorColor             = ColorPrimary,
+                    unfocusedContainerColor = ColorSurfaceElevated,
+                    focusedContainerColor   = ColorSurfaceElevated,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(Spacing.md))
 
             // ── Password field ────────────────────────────────────────────
             OutlinedTextField(
@@ -175,43 +180,44 @@ fun AuthContent(
                     imeAction = ImeAction.Done,
                 ),
                 keyboardActions = KeyboardActions(onDone = { onLoginClick() }),
-                shape = RoundedCornerShape(14.dp),
+                shape = AppShape.lg,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor   = OrangeAccent,
-                    unfocusedBorderColor = NavyCard,
-                    focusedLabelColor    = OrangeAccent,
-                    unfocusedLabelColor  = TextMuted,
-                    focusedTextColor     = Color.White,
-                    unfocusedTextColor   = Color.White,
-                    cursorColor          = OrangeAccent,
-                    unfocusedContainerColor = NavyMedium,
-                    focusedContainerColor   = NavyMedium,
+                    focusedBorderColor      = ColorPrimary,
+                    unfocusedBorderColor    = ColorSurface,
+                    focusedLabelColor       = ColorPrimary,
+                    unfocusedLabelColor     = ColorMuted,
+                    focusedTextColor        = ColorOnSurface,
+                    unfocusedTextColor      = ColorOnSurface,
+                    cursorColor             = ColorPrimary,
+                    unfocusedContainerColor = ColorSurfaceElevated,
+                    focusedContainerColor   = ColorSurfaceElevated,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
 
             // ── Inline error ───────────────────────────────────────────────
             state.error?.let { error ->
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(Spacing.sm + 2.dp))
                 Text(
                     text = error,
-                    color = RedError,
+                    color = ColorError,
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center,
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(Spacing.xxl))
 
             // ── CTA button ────────────────────────────────────────────────
             Button(
                 onClick = onLoginClick,
                 enabled = !state.isLoading,
-                shape = RoundedCornerShape(14.dp),
+                shape = AppShape.lg,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = OrangeAccent,
-                    contentColor   = Color.White,
-                    disabledContainerColor = OrangeDark,
+                    containerColor         = ColorPrimary,
+                    contentColor           = ColorOnPrimary,
+                    disabledContainerColor = ColorPrimaryDark,
+                    disabledContentColor   = ColorOnPrimary,
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -219,7 +225,7 @@ fun AuthContent(
             ) {
                 if (state.isLoading) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = ColorOnPrimary,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(22.dp),
                     )
