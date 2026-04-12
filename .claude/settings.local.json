@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git:*)"
+      "Bash(git:*)",
+      "Bash(cat C:/Users/025435/.claude/skills/*.md)"
     ]
   }
 }
